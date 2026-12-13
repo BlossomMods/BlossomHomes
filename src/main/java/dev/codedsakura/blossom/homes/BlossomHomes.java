@@ -1,34 +1,33 @@
 package dev.codedsakura.blossom.homes;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.codedsakura.blossom.lib.BlossomLib;
 import dev.codedsakura.blossom.lib.config.ConfigManager;
-import dev.codedsakura.blossom.lib.permissions.Permissions;
 import dev.codedsakura.blossom.lib.teleport.TeleportUtils;
 import dev.codedsakura.blossom.lib.text.CommandTextBuilder;
 import dev.codedsakura.blossom.lib.text.JoiningCollector;
 import dev.codedsakura.blossom.lib.text.TextUtils;
 import dev.codedsakura.blossom.lib.utils.CustomLogger;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec2;
@@ -58,82 +57,82 @@ public class BlossomHomes implements ModInitializer {
         homeController = new HomeController();
 
         BlossomLib.addCommand(literal("home")
-                .requires(Permissions.require("blossom.home", true))
+                .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "home"), true))
                 .executes(this::runHomeDefault)
-                .then(argument("name", StringArgumentType.string())
-                        .suggests(homeController)
+                .then(argument("name", StringArgument.string())
+                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> homeController.getSuggestions(ctx, builder)))
                         .executes(this::runHomeNamed)));
 
 
         RequiredArgumentBuilder<CommandSourceStack, String> addHomeNamePosDim =
-                argument("name", StringArgumentType.string())
+                argument("name", StringArgument.string())
                         .executes(this::addHomeNamed)
                         .then(argument("position", Vec3Argument.vec3(true))
-                                .requires(Permissions.require("blossom.home.set.pos", false))
+                                .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "home/set"), false))
                                 .then(argument("rotation", RotationArgument.rotation())
                                         .executes(this::addHomePosRot)
                                         .then(argument("dimension", DimensionArgument.dimension())
-                                                .requires(Permissions.require("blossom.home.set.dim", false))
+                                                .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "home/set/pos"), false))
                                                 .executes(this::addHomeDimension))));
 
         BlossomLib.addCommand(literal("sethome")
-                .requires(Permissions.require("blossom.home.set", true))
+                .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "home/set/dim"), true))
                 .executes(this::addHomeDefault)
                 .then(addHomeNamePosDim));
 
 
         BlossomLib.addCommand(literal("delhome")
-                .requires(Permissions.require("blossom.home.remove", true))
+                .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "home/remove"), true))
                 .executes(this::removeHomeDefault)
-                .then(argument("name", StringArgumentType.string())
-                        .suggests(homeController)
+                .then(argument("name", StringArgument.string())
+                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> homeController.getSuggestions(ctx, builder)))
                         .executes(this::removeHomeNamed)));
 
 
         BlossomLib.addCommand(literal("listhomes")
-                .requires(Permissions.require("blossom.home.list", true))
+                .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "home/list"), true))
                 .executes(this::listHomes));
 
 
         BlossomLib.addCommand(literal("homes")
-                .requires(Permissions.require("blossom.homes.list", true))
+                .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/list"), true))
                 .executes(this::listHomes)
                 .then(literal("list")
-                        .requires(Permissions.require("blossom.homes.list", true))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/list"), true))
                         .executes(this::listHomes))
 
                 .then(literal("set")
-                        .requires(Permissions.require("blossom.homes.set", true))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/set"), true))
                         .executes(this::addHomeDefault)
                         .then(addHomeNamePosDim))
                 .then(literal("add")
-                        .requires(Permissions.require("blossom.homes.add", false))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/add"), false))
                         .executes(this::addHomeDefault)
                         .then(addHomeNamePosDim))
 
                 .then(literal("remove")
-                        .requires(Permissions.require("blossom.homes.remove", false))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/delete"), false))
                         .executes(this::removeHomeDefault)
-                        .then(argument("name", StringArgumentType.string())
-                                .suggests(homeController)
+                        .then(argument("name", StringArgument.string())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> homeController.getSuggestions(ctx, builder)))
                                 .executes(this::removeHomeNamed)))
                 .then(literal("delete")
-                        .requires(Permissions.require("blossom.homes.delete", true))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/remove"), true))
                         .executes(this::removeHomeDefault)
-                        .then(argument("name", StringArgumentType.string())
-                                .suggests(homeController)
+                        .then(argument("name", StringArgument.string())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> homeController.getSuggestions(ctx, builder)))
                                 .executes(this::removeHomeNamed)))
 
                 .then(literal("set-max")
-                        .requires(Permissions.require("blossom.homes.set-max", 2))
-                        .then(argument("new-max", IntegerArgumentType.integer(0))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/set-max"), PermissionLevel.GAMEMASTERS))
+                        .then(argument("new-max", IntegerArgument.integer(0))
                                 .then(argument("players", EntityArgument.players())
                                         .executes(this::setMax))))
 
                 .then(literal("load-legacy")
-                        .requires(Permissions.require("blossom.homes.load-legacy", 4))
+                        .requires(PermissionPredicates.require(Identifier.fromNamespaceAndPath("blossom-homes", "homes/load-legacy"), PermissionLevel.OWNERS))
                         .executes(this::loadLegacyDefault)
-                        .then(argument("overwrite", BoolArgumentType.bool())
+                        .then(argument("overwrite", BooleanArgument.bool())
                                 .executes(this::loadLegacyArgument))));
     }
 
@@ -220,7 +219,7 @@ public class BlossomHomes implements ModInitializer {
     }
 
     private int runHomeNamed(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        String homeName = StringArgumentType.getString(ctx, "name");
+        String homeName = StringArgument.getString(ctx, "name");
         return runHome(ctx, homeName);
     }
 
@@ -236,7 +235,7 @@ public class BlossomHomes implements ModInitializer {
         }
 
         if (invalidDimension) {
-            if (!Permissions.check(ctx.getSource(), "blossom.homes.set.in-blacklist", 2)) {
+            if (!ctx.getSource().checkPermission(Identifier.fromNamespaceAndPath("blossom-homes", "homes/set/in-blacklist"), PermissionLevel.GAMEMASTERS)) {
                 TextUtils.sendErr(ctx, "blossom.homes.add.failed.dimension", home.world);
                 return Command.SINGLE_SUCCESS;
             }
@@ -254,7 +253,7 @@ public class BlossomHomes implements ModInitializer {
     }
 
     private int addHomeDimension(CommandContext<CommandSourceStack> ctx, ServerLevel dimension) throws CommandSyntaxException {
-        String homeName = StringArgumentType.getString(ctx, "name");
+        String homeName = StringArgument.getString(ctx, "name");
         Vec3 position = Vec3Argument.getCoordinates(ctx, "position").getPosition(ctx.getSource());
         Vec2 rotation = RotationArgument.getRotation(ctx, "rotation").getRotation(ctx.getSource());
         return addHome(ctx, new Home(
@@ -281,7 +280,7 @@ public class BlossomHomes implements ModInitializer {
     }
 
     private int addHomeNamed(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        String homeName = StringArgumentType.getString(ctx, "name");
+        String homeName = StringArgument.getString(ctx, "name");
         return addHomeNamed(ctx, homeName);
     }
 
@@ -316,13 +315,13 @@ public class BlossomHomes implements ModInitializer {
     }
 
     private int removeHomeNamed(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        String homeName = StringArgumentType.getString(ctx, "name");
+        String homeName = StringArgument.getString(ctx, "name");
         return removeHome(ctx, homeName);
     }
 
 
     private int setMax(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        int newMax = IntegerArgumentType.getInteger(ctx, "new-max");
+        int newMax = IntegerArgument.getInteger(ctx, "new-max");
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
 
         players.forEach(p -> homeController.setMaxHomes(p, newMax));
@@ -409,7 +408,7 @@ public class BlossomHomes implements ModInitializer {
     }
 
     private int loadLegacyArgument(CommandContext<CommandSourceStack> ctx) {
-        boolean overwrite = BoolArgumentType.getBool(ctx, "overwrite");
+        boolean overwrite = BooleanArgument.getBool(ctx, "overwrite");
 
         return loadLegacy(ctx, overwrite);
     }

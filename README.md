@@ -38,39 +38,42 @@ Do pay attention that only `/homes` subcommand permissions have the `homes` as a
 to allow the server owners to hide some commands in case of command clutter.
 
 - `/home [<name>]` - teleport self to home named `<name>`  
-  Permission: `blossom.home` (default: true)
+  Permission: `blossom-homes:home` (default: ALL)
 - `/sethome [<name>]` - creates a home named `<name>`  
-  Permission: `blossom.home.set` (default: true)
+  Permission: `blossom-homes:home/set` (default: ALL)
 - `/sethome <name> <position> <rotation>` - creates a home named `<name>` at `<position>` facing `<rotation>`  
-  Permission: `blossom.home.set.pos` (default: false)
+  Permission: `blossom-homes:home/set/pos` (default: NONE)
 - `/sethome <name> <position> <rotation> <dimension>` - creates a home named `<name>` in `<dimension>` at `<position>`
   facing `<rotation>`  
-  Permission: `blossom.home.set.dim` (default: false)
+  Permission: `blossom-homes:home/set/dim` (default: NONE)
 - `/delhome [<name>]` - delete a home named `<name>`  
-  Permission: `blossom.home.remove` (default: true)
+  Permission: `blossom-homes:home/remove` (default: ALL)
 - `/listhomes` - lists all homes  
-  Permission: `blossom.home.list` (default: true)
+  Permission: `blossom-homes:home/list` (default: ALL)
 - `/homes` - alias of `/listhomes`  
-  Permission: `blossom.homes.list` (default: true)
+  Permission: `blossom-homes:homes/list` (default: ALL)
   - `list` - alias of `/listhomes`  
-    Permission: `blossom.homes.list` (default: true)
+    Permission: `blossom-homes:homes/list` (default: ALL)
   - `set` - alias of `/sethome`  
-    Permission: `blossom.homes.set` (default: true)
+    Permission: `blossom-homes:homes/set` (default: ALL)
   - `add` - alias of `/sethome`  
-    Permission: `blossom.homes.add` (default: false)
+    Permission: `blossom-homes:homes/add` (default: NONE)
   - `delete` - alias of `/delhome`  
-    Permission: `blossom.homes.delete` (default: true)
+    Permission: `blossom-homes:homes/delete` (default: ALL)
   - `remove` - alias of `/delhome`  
-    Permission: `blossom.homes.remove` (default: false)
+    Permission: `blossom-homes:homes/remove` (default: NONE)
   - `set-max <new-max> <players>` - set all `<players>`'s max homes to `<new-max>`   
-    Permission: `blossom.homes.set-max` (default: OP level 2)
+    Permission: `blossom-homes:homes/set-max` (default: GAMEMASTERS)
   - `load-legacy [<overwrite>]` - load legacy FabricHomes player homes, appending them to existing player homes, unless
     `<overwrite>` is set to `true`, then replace all (found) player homes. Players don't have to be online for their
     homes to be updated  
-    Permission: `blossom.homes.load-legacy` (default: OP level 4)
+    Permission: `blossom-homes:homes/load-legacy` (default: OWNERS)
 
-Permission: `blossom.homes.set.in-blacklist` (default: OP level 2) - allow setting homes in blacklisted dimensions.
+Permission: `blossom-homes:homes/set/in-blacklist` (default: GAMEMASTERS) - allow setting homes in blacklisted dimensions.
 To set other players' homes, `/execute as <player> run sethome <name>` can be used.
+
+For migration from 26.3 or earlier to 26.4 or later, see [the migration guide](https://github.com/BlossomMods/BlossomLib/blob/2.7.0%2B26.4/README.md).
+For use before 26.4, use the migration guide backwards.
 
 ## Translation keys
 

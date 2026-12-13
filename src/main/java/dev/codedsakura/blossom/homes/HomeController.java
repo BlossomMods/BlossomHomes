@@ -1,21 +1,21 @@
 package dev.codedsakura.blossom.homes;
 
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.codedsakura.blossom.lib.data.ListDataController;
 import dev.codedsakura.blossom.lib.teleport.TeleportUtils;
-import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -94,7 +94,7 @@ class PlayerWithHomes {
     }
 }
 
-public class HomeController extends ListDataController<PlayerWithHomes> implements SuggestionProvider<CommandSourceStack> {
+public class HomeController extends ListDataController<PlayerWithHomes> {
     @Override
     public Class<PlayerWithHomes[]> getArrayClassType() {
         return PlayerWithHomes[].class;
@@ -110,9 +110,8 @@ public class HomeController extends ListDataController<PlayerWithHomes> implemen
         return "BlossomHomes";
     }
 
-    @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
-        ServerPlayer player = context.getSource().getPlayerOrException();
+    public CompletableFuture<Suggestions> getSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        Entity player = Optional.ofNullable(context.getSource().entity()).orElseThrow();
         UUID playerUuid = player.getUUID();
         String start = builder.getRemaining().toLowerCase();
         data.stream()
