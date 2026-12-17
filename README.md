@@ -72,7 +72,7 @@ to allow the server owners to hide some commands in case of command clutter.
 Permission: `blossom-homes:homes/set/in-blacklist` (default: GAMEMASTERS) - allow setting homes in blacklisted dimensions.
 To set other players' homes, `/execute as <player> run sethome <name>` can be used.
 
-For migration from 26.3 or earlier to 26.4 or later, see [the migration guide](https://github.com/BlossomMods/BlossomLib/blob/2.7.0%2B26.4/README.md).
+For migration from 26.3 or earlier to 26.4 or later, see [the migration guide](https://github.com/BlossomMods/BlossomLib/blob/2.7.0%2B26.4/NAMESPACES.md).
 For use before 26.4, use the migration guide backwards.
 
 ## Translation keys
